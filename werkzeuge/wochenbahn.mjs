@@ -439,6 +439,53 @@ const THEMEN = {
       });
     },
   },
+  // Verschneiter Bergwald: Tannen mit Schnee, Raureif-Bäume, Granitfelsen mit Schneekappe (fest), Holzstapel,
+  // Schneewehen, Gebirgsbach und Bergsee als OB (art "wasser" in klarem Gletscherblau), Windlichter am Forstweg.
+  // Nur Formen, die schon auf main sind (krone, kegel, brocken, kugel, laterne) – kein Release nötig.
+  bergwald: {
+    name: "Bergwald", optik: "bergwald",
+    optikDaten: {
+      basis: "winter",
+      wasser: ["#123048", "#1a4460", "#24587a", "#3a7898", "#66a2c0", "#e2f2fa"], // Gebirgsbach, Bergsee
+      weg: ["#4e4438", "#62564a", "#766a5c", "#8a7e70", "#a09484", "#bcb2a4"],   // Forstweg mit festgefahrenem Schnee
+      himmel: ["#1e3c70", "#2e5a96", "#5a88c0", "#9ec0e0", "#e6f2fc"],              // klarer Winterhimmel
+      circle: ["#0e4a7a", "#ffc040"],                                                 // Circle 1 blau-gelb
+      objekte: {
+        tanne: { form: "kegel", farben: "kiefer" },
+        schneetanne: { form: "kegel", farben: ["#0a2a1e", "#143a2a", "#1e4c36", "#dce8f2", "#ffffff"] },
+        raureif: { form: "krone", farben: ["#4a5a72", "#7a8aa4", "#a8b8cc", "#d4e0ec", "#ffffff"] },
+        granit: { form: "brocken", farben: ["#33373e", "#555b64", "#787f88", "#e4ecf4", "#ffffff"] },
+        holzstapel: { form: "brocken", farben: ["#3a2414", "#6a4428", "#946238", "#e4ecf4", "#ffffff"] },
+        schneewehe: { form: "kugel", farben: ["#8a9ab8", "#b0bfd6", "#d0dbea", "#eaf0f8", "#ffffff"] },
+        latsche: { form: "kugel", farben: ["#0c2a1c", "#16402a", "#22583a", "#d8e4ee", "#ffffff"] },
+        laterne: { form: "laterne", stil: 5, farben: ["#2a1a10", "#5a3a22", "#8a6a4a", "#ffc060", "#fff2c0"] }, // Windlicht am Holzpfahl
+      },
+    },
+    namen: ["Gipfelstürmer", "Gamsgrat", "Lawinenlauf", "Hüttenzauber", "Murmeltier-Mulde", "Bergkristall", "Steinbock-Steig",
+      "Gletscherspalte", "Edelweiß", "Kaiserschmarrn-Kurve", "Firnfeld", "Schneeschuh-Schlenker", "Gratwanderung", "Felsentor",
+      "Bergsee-Birdie", "Wildbach", "Zirbenstube", "Pulverschnee", "Gipfelkreuz", "Adlerhorst", "Latschenkiefer", "Rodelbahn",
+      "Föhnwind-Fade", "Bergdohle", "Klammweg", "Holzfäller-Hyzer", "Tannenzapfen-Toss", "Raureif-Runde", "Gletschertopf"],
+    typen: { quer: 1.5, insel: 1.4, mando: 2, offen: 1.2 },
+    plan: ["mando", "quer", "insel", "offen", "mando", "quer"],
+    typNamen: { mando: ["Felsentor", "Gamsgrat", "Steinbock-Steig", "Klammweg"], insel: ["Bergsee-Birdie", "Gletschertopf", "Edelweiß"],
+      quer: ["Wildbach", "Gletscherspalte", "Rodelbahn"], offen: ["Pulverschnee", "Latschenkiefer", "Raureif-Runde", "Holzfäller-Hyzer"] },
+    baue(z, g, L, vorgabe) {
+      const baum = (p, z, gross = 0) => { const w = z(); return { x: r1(p.x), y: r1(p.y), r: r1(1.5 + z() * 1.8 + gross), h: r1(7 + z() * 6 + gross * 2), art: w < 0.45 ? "schneetanne" : w < 0.8 ? "tanne" : "raureif" }; };
+      const granit = (p, r, z) => ({ x: r1(p.x), y: r1(p.y), r: r1(r), h: r1(2.2 + z() * 2), art: "granit", fest: true });
+      const klein = (p, z) => { const w = z(); return w < 0.35 ? { x: r1(p.x), y: r1(p.y), r: r1(0.9 + z() * 0.7), h: r1(0.8 + z() * 0.5), art: "schneewehe" }
+        : w < 0.7 ? { x: r1(p.x), y: r1(p.y), r: r1(0.9 + z() * 0.6), h: r1(1.1 + z() * 0.5), art: "latsche" }
+        : w < 0.85 ? { x: r1(p.x), y: r1(p.y), r: r1(1.1 + z() * 0.5), h: r1(1.2 + z() * 0.4), art: "holzstapel", fest: true }
+        : granit(p, 1 + z() * 1.2, z); };
+      return baueWasserWald(this, z, g, L, vorgabe, {
+        weiher: "Bergsee", bach: "Gebirgsbach", baum,
+        // Felsentor: zwei große Granitblöcke, daneben Felsbrocken als Riegel
+        tor: (p, r, z) => granit(p, Math.min(2.8, r * 0.8), z),
+        riegel: (x, y, r, z) => granit({ x, y }, Math.min(2.4, r * 0.85), z),
+        aussen: (p, z) => (z() < 0.8 ? baum(p, z) : klein(p, z)),
+        imSpiel: (p, z) => (z() < 0.55 ? baum(p, z) : klein(p, z)),
+      });
+    },
+  },
 };
 
 // Wald mit Wasser (Weiher, Bäche, Inseln, Inselkette), Mandos durch einen Riegel, Waldweg mit Laternen und Brücken.
